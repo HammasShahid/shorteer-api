@@ -1,0 +1,11 @@
+CREATE TABLE shorteer.users (
+	id BIGINT AUTO_INCREMENT NOT NULL,
+	username VARCHAR(255) NOT NULL,
+	email VARCHAR(255) NOT NULL,
+	password VARCHAR(255) NOT NULL,
+	`role` VARCHAR(255) DEFAULT 'USER' NOT NULL,
+	created_at DATETIME DEFAULT (NOW()) NOT NULL,
+	CONSTRAINT PK_users PRIMARY KEY (id),
+	CONSTRAINT UQ_users_username UNIQUE KEY (username),
+	CONSTRAINT UQ_users_email UNIQUE KEY (email)
+);

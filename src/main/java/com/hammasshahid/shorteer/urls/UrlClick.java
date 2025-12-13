@@ -12,10 +12,14 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "url_clicks")
 public class UrlClick {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
     @ManyToOne
     @JoinColumn(name = "url_id")
     private Url url;
 
-    @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    @Column(name = "clicked_at")
+    private LocalDateTime clickedAt;
 }
