@@ -3,3 +3,14 @@ spring:
         name: shorteer
     profiles:
         active: dev
+    jpa:
+        hibernate:
+            ddl-auto: validate
+        database: mysql
+        properties:
+            hibernate:
+                dialect: org.hibernate.dialect.MySQLDialect
+    jwt:
+        secret: ${JWT_SECRET}
+        accessTokenExpirationSeconds: 300
+        refreshTokenExpirationSeconds: 604800
