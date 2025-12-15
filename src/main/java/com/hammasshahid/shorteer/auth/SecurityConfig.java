@@ -1,7 +1,6 @@
 package com.hammasshahid.shorteer.auth;
 
 import com.hammasshahid.shorteer.users.UserService;
-import jakarta.servlet.Filter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
