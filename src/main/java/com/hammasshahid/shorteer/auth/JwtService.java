@@ -22,7 +22,7 @@ public class JwtService {
         return generateToken(user, jwtConfig.getRefreshTokenExpirationSeconds());
     }
 
-    public Jwt generateToken(User user, int expirationPeriodSeconds) {
+    private Jwt generateToken(User user, int expirationPeriodSeconds) {
         Claims claims = Jwts.claims()
                 .subject(user.getId().toString())
                 .add("email", user.getEmail())

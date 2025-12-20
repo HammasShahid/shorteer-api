@@ -1,16 +1,25 @@
 package com.hammasshahid.shorteer.auth;
 
-import com.hammasshahid.shorteer.users.User;
-import com.hammasshahid.shorteer.users.UserRepository;
+import com.hammasshahid.shorteer.users.*;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
     private final UserRepository userRepository;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
+    private final JwtConfig jwtConfig;
+    private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
 
     public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -22,5 +31,43 @@ public class AuthService {
     public Long getCurrentUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return (Long) authentication.getPrincipal();
+    }
+
+    public UserDto registerUser(RegisterRequest request) {
+
+        boolean userExists = userRepository.existsByEmail(request.getEmail());
+        if (userExists) {
+            throw new UserAlreadyExistsException();
+        }
+
+        User user = new User();
+        user.setEmail(request.getEmail().trim());
+        user.setUsername(request.getUsername().trim());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        if (request.getRole() != null)
+            user.setRole(Role.valueOf(request.getRole()));
+        else
+            user.setRole(Role.USER);
+
+        userRepository.save(user);
+        return userMapper.toDto(user);
+    }
+
+    public JwtResponse authenticate(String email, String password, HttpServletResponse response) {
+        Authentication authentication = new UsernamePasswordAuthenticationToken(email, password);
+        authenticationManager.authenticate(authentication);
+        User user = userRepository.findByEmail(email).orElseThrow();
+
+        String refreshToken = jwtService.generateRefreshToken(user).toString();
+        String accessToken = jwtService.generateAccessToken(user).toString();
+
+        Cookie cookie = new Cookie("refreshToken", refreshToken);
+        cookie.setPath("/auth/refresh");
+        cookie.setMaxAge(jwtConfig.getRefreshTokenExpirationSeconds());
+        cookie.setHttpOnly(true);
+        cookie.setSecure(true);
+        response.addCookie(cookie);
+
+        return new JwtResponse(accessToken);
     }
 }

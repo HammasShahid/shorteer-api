@@ -1,0 +1,66 @@
+package com.hammasshahid.shorteer.auth;
+
+import com.hammasshahid.shorteer.common.ErrorDto;
+import com.hammasshahid.shorteer.users.*;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.net.URI;
+
+@RestController
+@RequestMapping("/auth")
+@RequiredArgsConstructor
+public class AuthController {
+    private final AuthenticationManager authenticationManager;
+    private final UserRepository userRepository;
+    private final JwtService jwtService;
+    private final UserMapper userMapper;
+    private final AuthService authService;
+
+    @PostMapping("/register")
+    public ResponseEntity<UserDto> registerUser(@Validated @RequestBody RegisterRequest request, UriComponentsBuilder uriComponentsBuilder) {
+        UserDto userDto = authService.registerUser(request);
+
+        URI uri = uriComponentsBuilder.path("/users/{id}").buildAndExpand(userDto.getId()).toUri();
+        return ResponseEntity
+                .created(uri)
+                .body(userDto);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<JwtResponse> login(@Validated @RequestBody LoginRequest request, HttpServletResponse response) {
+        JwtResponse jwtResponse = authService.authenticate(request.getEmail(), request.getPassword(), response);
+        return ResponseEntity.ok(jwtResponse);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<JwtResponse> refresh(@CookieValue(name = "refreshToken") String refreshToken) {
+        Jwt refreshJwt = jwtService.parseToken(refreshToken);
+
+        if (refreshJwt == null || refreshJwt.isExpired()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        User user = userRepository.findById(refreshJwt.getUserId()).orElseThrow();
+
+        Jwt accessToken = jwtService.generateAccessToken(user);
+        return ResponseEntity.ok(new JwtResponse(accessToken.toString()));
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorDto> handleBadCredentialsException() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorDto("Email or password is incorrect."));
+    }
+
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    public ResponseEntity<ErrorDto> handleUserAlreadyExistsException() {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorDto("User with that email already exists."));
+    }
+}
