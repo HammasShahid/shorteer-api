@@ -34,6 +34,6 @@ public class Url {
     @OneToMany(mappedBy = "url")
     private List<UrlClick> urlClicks = new ArrayList<>();
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 }
