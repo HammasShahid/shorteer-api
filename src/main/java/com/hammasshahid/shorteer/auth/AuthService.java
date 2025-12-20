@@ -33,6 +33,15 @@ public class AuthService {
         return (Long) authentication.getPrincipal();
     }
 
+    public boolean isAdminLoggedIn() {
+        return SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getAuthorities()
+                .stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_" + Role.ADMIN.name()));
+    }
+
     public UserDto registerUser(RegisterRequest request) {
 
         boolean userExists = userRepository.existsByEmail(request.getEmail());

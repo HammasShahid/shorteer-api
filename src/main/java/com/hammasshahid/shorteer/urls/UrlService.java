@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Random;
 
 @Service
@@ -29,7 +30,7 @@ public class UrlService {
 
         urlRepository.save(url);
 
-        return urlMapper.toDto(url);
+        return urlMapper.toCreateUrlResponse(url);
     }
 
     private String generateShortUrl() {
@@ -43,5 +44,16 @@ public class UrlService {
             shortenedUrlBuilder.append(chars.charAt(random.nextInt(charsLength)));
 
         return shortenedUrlBuilder.toString();
+    }
+
+    public List<UrlDto> getUrls() {
+        User user = authService.getCurrentUser();
+
+        List<Url> urls = urlRepository.findAllByUser(user);
+
+        return urls
+                .stream()
+                .map(urlMapper::toDto)
+                .toList();
     }
 }
