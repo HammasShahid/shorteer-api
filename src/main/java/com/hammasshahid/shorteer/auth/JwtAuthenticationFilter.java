@@ -31,7 +31,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
-        String token = authHeader.replace("Bearer", "");
+        String token = authHeader.replace("Bearer ", "");
 
         Jwt jwt = jwtService.parseToken(token);
         if (jwt == null || jwt.isExpired()) {
