@@ -36,6 +36,14 @@ public class UrlsController {
         return urlService.getUrlAnalytics(shortenedUrl, fromDate, toDate);
     }
 
+    @GetMapping("/analytics/total")
+    public TotalDailyClicksResponse getTotalClicks(
+            @RequestParam(value = "from", required = false) LocalDate from,
+            @RequestParam(value = "to", required = false) LocalDate to
+    ) {
+        return urlService.getTotalDailyClicksBetween(from, to);
+    }
+
     @ExceptionHandler(UrlNotFoundException.class)
     public ResponseEntity<ErrorDto> handleUrlNotFoundException() {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorDto("Url not found"));

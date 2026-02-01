@@ -9,10 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -80,31 +77,71 @@ public class UrlService {
         LocalDateTime from = fromDate.atStartOfDay();
         LocalDateTime to = toDate.plusDays(1).atStartOfDay().minusNanos(1);
 
-        List<DailyClickAnalyticsDto> dailyClickAnalyticsDtoList = urlClickRepository
+//        List<DailyClickAnalyticsDto> dailyClickAnalyticsDtoList = urlClickRepository
+//                .findDailyClicks(url, from, to)
+//                .stream()
+//                .map(uc -> new DailyClickAnalyticsDto(uc.getDate(), uc.getClicks()))
+//                .toList();
+
+        Map<LocalDate, Integer> dailyClicksWithoutZeroClickDays = urlClickRepository
                 .findDailyClicks(url, from, to)
                 .stream()
-                .map(uc -> new DailyClickAnalyticsDto(uc.getDate(), uc.getClicks()))
-                .toList();
+                .collect(Collectors.toMap(
+                        DailyClickAnalyticsProjection::getDate,
+                        DailyClickAnalyticsProjection::getClicks
+                ));
 
-        var dailyClickAnalyticsWithZeroDays = fillZeroClickDays(dailyClickAnalyticsDtoList, fromDate, toDate);
+        var dailyClickMapWithZeroDays = UrlUtils.fillZeroClickDays(dailyClicksWithoutZeroClickDays, fromDate, toDate);
 
-        return new DailyClickAnalyticsResponse(shortenedUrl, fromDate, toDate, dailyClickAnalyticsWithZeroDays);
+        List<DailyClickAnalyticsDto> dailyClicksListWithZeroDays = new LinkedList<>();
+        dailyClickMapWithZeroDays.forEach((date, clicks) -> {
+            dailyClicksListWithZeroDays.add(new DailyClickAnalyticsDto(date, clicks));
+        });
+
+        return new DailyClickAnalyticsResponse(shortenedUrl, fromDate, toDate, dailyClicksListWithZeroDays);
     }
 
-    private List<DailyClickAnalyticsDto> fillZeroClickDays(List<DailyClickAnalyticsDto> analyticsDtoList, LocalDate fromDate, LocalDate toDate) {
-        Map<LocalDate, Integer> map = analyticsDtoList
-                .stream()
-                .collect(
-                        Collectors.toMap(
-                                DailyClickAnalyticsDto::date,
-                                DailyClickAnalyticsDto::clicks
-                        )
-                );
+//    private List<DailyClickAnalyticsDto> fillZeroClickDays(List<DailyClickAnalyticsDto> analyticsDtoList, LocalDate fromDate, LocalDate toDate) {
+//        Map<LocalDate, Integer> map = analyticsDtoList
+//                .stream()
+//                .collect(
+//                        Collectors.toMap(
+//                                DailyClickAnalyticsDto::date,
+//                                DailyClickAnalyticsDto::clicks
+//                        )
+//                );
+//
+//        List<DailyClickAnalyticsDto> result = new ArrayList<>();
+//        for (LocalDate date = fromDate; !date.isAfter(toDate); date = date.plusDays(1)) {
+//            result.add(new DailyClickAnalyticsDto(date, map.getOrDefault(date, 0)));
+//        }
+//        return result;
+//    }
 
-        List<DailyClickAnalyticsDto> result = new ArrayList<>();
-        for (LocalDate date = fromDate; !date.isAfter(toDate); date = date.plusDays(1)) {
-            result.add(new DailyClickAnalyticsDto(date, map.getOrDefault(date, 0)));
-        }
-        return result;
+    //    public Map<LocalDate, Integer> getTotalDailyClicksBetween(LocalDate fromDate, LocalDate toDate) {
+    public TotalDailyClicksResponse getTotalDailyClicksBetween(LocalDate fromDate, LocalDate toDate) {
+        if (fromDate == null)
+            fromDate = LocalDate.now().minusDays(30);
+        if (toDate == null)
+            toDate = LocalDate.now();
+
+        if (fromDate.isAfter(toDate))
+            throw new InvalidDateRangeException();
+
+        LocalDateTime from = fromDate.atStartOfDay();
+        LocalDateTime to = toDate.plusDays(1).atStartOfDay().minusNanos(1);
+
+        List<TotalDailyClickAnalyticsProjection> projections = urlClickRepository
+                .findTotalDailyClicks(authService.getCurrentUserId(), from, to);
+
+        Map<LocalDate, Integer> map = new HashMap<>();
+        projections.forEach(p -> map.put(p.getDate(), p.getClicks()));
+
+        return new TotalDailyClicksResponse(
+                fromDate,
+                toDate,
+                UrlUtils.fillZeroClickDays(map, fromDate, toDate)
+        );
+//        return UrlUtils.fillZeroClickDays(map, fromDate, toDate);
     }
 }

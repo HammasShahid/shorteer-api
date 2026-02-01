@@ -18,5 +18,26 @@ public interface UrlClickRepository extends JpaRepository<UrlClick, Long> {
                 GROUP BY DATE(uc.clickedAt)
                 ORDER BY DATE(uc.clickedAt)
             """)
-    List<DailyClickAnalyticsProjection> findDailyClicks(@Param("url") Url url, @Param("from") LocalDateTime fromDate, @Param("to") LocalDateTime toDate);
+    List<DailyClickAnalyticsProjection> findDailyClicks(
+            @Param("url") Url url,
+            @Param("from") LocalDateTime fromDate,
+            @Param("to") LocalDateTime toDate
+    );
+
+    @Query("""
+                SELECT
+                    DATE(uc.clickedAt) AS date,
+                    COUNT(uc) AS clicks
+                FROM UrlClick uc
+                JOIN uc.url u
+                WHERE u.user.id = :userId AND
+                    uc.clickedAt between :from AND :to
+                GROUP BY DATE(uc.clickedAt)
+                ORDER BY DATE(uc.clickedAt)
+            """)
+    List<TotalDailyClickAnalyticsProjection> findTotalDailyClicks(
+            @Param("userId") Long userId,
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to
+    );
 }
