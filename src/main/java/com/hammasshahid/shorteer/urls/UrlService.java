@@ -77,12 +77,6 @@ public class UrlService {
         LocalDateTime from = fromDate.atStartOfDay();
         LocalDateTime to = toDate.plusDays(1).atStartOfDay().minusNanos(1);
 
-//        List<DailyClickAnalyticsDto> dailyClickAnalyticsDtoList = urlClickRepository
-//                .findDailyClicks(url, from, to)
-//                .stream()
-//                .map(uc -> new DailyClickAnalyticsDto(uc.getDate(), uc.getClicks()))
-//                .toList();
-
         Map<LocalDate, Integer> dailyClicksWithoutZeroClickDays = urlClickRepository
                 .findDailyClicks(url, from, to)
                 .stream()
@@ -101,24 +95,6 @@ public class UrlService {
         return new DailyClickAnalyticsResponse(shortenedUrl, fromDate, toDate, dailyClicksListWithZeroDays);
     }
 
-//    private List<DailyClickAnalyticsDto> fillZeroClickDays(List<DailyClickAnalyticsDto> analyticsDtoList, LocalDate fromDate, LocalDate toDate) {
-//        Map<LocalDate, Integer> map = analyticsDtoList
-//                .stream()
-//                .collect(
-//                        Collectors.toMap(
-//                                DailyClickAnalyticsDto::date,
-//                                DailyClickAnalyticsDto::clicks
-//                        )
-//                );
-//
-//        List<DailyClickAnalyticsDto> result = new ArrayList<>();
-//        for (LocalDate date = fromDate; !date.isAfter(toDate); date = date.plusDays(1)) {
-//            result.add(new DailyClickAnalyticsDto(date, map.getOrDefault(date, 0)));
-//        }
-//        return result;
-//    }
-
-    //    public Map<LocalDate, Integer> getTotalDailyClicksBetween(LocalDate fromDate, LocalDate toDate) {
     public TotalDailyClicksResponse getTotalDailyClicksBetween(LocalDate fromDate, LocalDate toDate) {
         if (fromDate == null)
             fromDate = LocalDate.now().minusDays(30);
@@ -142,6 +118,5 @@ public class UrlService {
                 toDate,
                 UrlUtils.fillZeroClickDays(map, fromDate, toDate)
         );
-//        return UrlUtils.fillZeroClickDays(map, fromDate, toDate);
     }
 }

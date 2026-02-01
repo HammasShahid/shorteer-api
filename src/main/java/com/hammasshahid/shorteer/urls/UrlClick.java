@@ -1,6 +1,5 @@
 package com.hammasshahid.shorteer.urls;
 
-import com.hammasshahid.shorteer.users.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
