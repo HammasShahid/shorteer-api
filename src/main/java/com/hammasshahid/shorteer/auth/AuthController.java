@@ -64,7 +64,11 @@ public class AuthController {
     }
 
     @ExceptionHandler(UserAlreadyExistsException.class)
-    public ResponseEntity<ErrorDto> handleUserAlreadyExistsException() {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorDto("User with that email already exists."));
+    public ResponseEntity<ErrorDto> handleUserAlreadyExistsException(UserAlreadyExistsException e) {
+        String message = "User already exists";
+        if (e.getMessage() != null) {
+            message = e.getMessage();
+        }
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorDto(message));
     }
 }

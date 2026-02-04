@@ -44,9 +44,13 @@ public class AuthService {
 
     public UserDto registerUser(RegisterRequest request) {
 
-        boolean userExists = userRepository.existsByEmail(request.getEmail());
-        if (userExists) {
-            throw new UserAlreadyExistsException();
+        boolean emailExists = userRepository.existsByEmail(request.getEmail());
+        boolean usernameExists = userRepository.existsByUsername(request.getUsername());
+        if (emailExists) {
+            throw new UserAlreadyExistsException("User with that email already exists");
+        }
+        if (usernameExists) {
+            throw new UserAlreadyExistsException("User with that username already exists");
         }
 
         User user = new User();
