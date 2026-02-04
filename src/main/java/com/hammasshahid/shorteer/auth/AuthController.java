@@ -1,12 +1,13 @@
 package com.hammasshahid.shorteer.auth;
 
 import com.hammasshahid.shorteer.common.ErrorDto;
-import com.hammasshahid.shorteer.users.*;
+import com.hammasshahid.shorteer.users.User;
+import com.hammasshahid.shorteer.users.UserDto;
+import com.hammasshahid.shorteer.users.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -18,11 +19,14 @@ import java.net.URI;
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 public class AuthController {
-    private final AuthenticationManager authenticationManager;
     private final UserRepository userRepository;
     private final JwtService jwtService;
-    private final UserMapper userMapper;
     private final AuthService authService;
+
+    @GetMapping("/me")
+    public UserDto me() {
+        return authService.getUserMeResponse();
+    }
 
     @PostMapping("/register")
     public ResponseEntity<UserDto> registerUser(@Validated @RequestBody RegisterRequest request, UriComponentsBuilder uriComponentsBuilder) {

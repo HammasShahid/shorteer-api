@@ -79,4 +79,9 @@ public class AuthService {
 
         return new JwtResponse(accessToken);
     }
+
+    public UserDto getUserMeResponse() {
+        User user = getCurrentUser();
+        return new UserDto(user.getId(), user.getEmail(), user.getUsername());
+    }
 }
