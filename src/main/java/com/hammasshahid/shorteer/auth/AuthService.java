@@ -4,6 +4,8 @@ import com.hammasshahid.shorteer.users.*;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -74,14 +76,28 @@ public class AuthService {
         String refreshToken = jwtService.generateRefreshToken(user).toString();
         String accessToken = jwtService.generateAccessToken(user).toString();
 
-        Cookie cookie = new Cookie("refreshToken", refreshToken);
-        cookie.setPath("/auth/refresh");
-        cookie.setMaxAge(jwtConfig.getRefreshTokenExpirationSeconds());
-        cookie.setHttpOnly(true);
-        cookie.setSecure(true);
-        response.addCookie(cookie);
+        ResponseCookie responseCookie =  ResponseCookie.from("refreshToken", refreshToken)
+                .path("/auth/refresh")
+                .secure(true)
+                .httpOnly(true)
+                .maxAge(jwtConfig.getRefreshTokenExpirationSeconds())
+                .sameSite("None")
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, responseCookie.toString());
 
         return new JwtResponse(accessToken);
+    }
+
+    public void clearRefreshCookie(HttpServletResponse response) {
+        ResponseCookie responseCookie = ResponseCookie.from("refreshToken", "")
+                .path("/auth/refresh")
+                .httpOnly(true)
+                .secure(true)
+                .maxAge(0)
+                .sameSite("None")
+                .build();
+
+        response.setHeader(HttpHeaders.SET_COOKIE, responseCookie.toString());
     }
 
     public UserDto getUserMeResponse() {
