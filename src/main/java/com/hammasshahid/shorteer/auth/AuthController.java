@@ -45,7 +45,10 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<JwtResponse> refresh(@CookieValue(name = "refreshToken") String refreshToken) {
+    public ResponseEntity<JwtResponse> refresh(@CookieValue(name = "refreshToken", required = false) String refreshToken) {
+        if (refreshToken == null)
+            throw new UnauthorizedException();
+
         Jwt refreshJwt = jwtService.parseToken(refreshToken);
 
         if (refreshJwt == null || refreshJwt.isExpired()) {
