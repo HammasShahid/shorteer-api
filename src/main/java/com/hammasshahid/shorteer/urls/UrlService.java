@@ -9,7 +9,10 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 @Service
@@ -85,14 +88,9 @@ public class UrlService {
                         DailyClickAnalyticsProjection::getClicks
                 ));
 
-        var dailyClickMapWithZeroDays = UrlUtils.fillZeroClickDays(dailyClicksWithoutZeroClickDays, fromDate, toDate);
+        Map<LocalDate, Integer> dailyClickMapWithZeroDays = UrlUtils.fillZeroClickDays(dailyClicksWithoutZeroClickDays, fromDate, toDate);
 
-        List<DailyClickAnalyticsDto> dailyClicksListWithZeroDays = new LinkedList<>();
-        dailyClickMapWithZeroDays.forEach((date, clicks) -> {
-            dailyClicksListWithZeroDays.add(new DailyClickAnalyticsDto(date, clicks));
-        });
-
-        return new DailyClickAnalyticsResponse(shortenedUrl, fromDate, toDate, dailyClicksListWithZeroDays);
+        return new DailyClickAnalyticsResponse(shortenedUrl, fromDate, toDate, dailyClickMapWithZeroDays);
     }
 
     public TotalDailyClicksResponse getTotalDailyClicksBetween(LocalDate fromDate, LocalDate toDate) {
